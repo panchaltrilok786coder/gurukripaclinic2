@@ -15,6 +15,28 @@ const SERVICE_CHANNELS = {
 };
 window.SERVICE_CHANNELS = SERVICE_CHANNELS;
 
+// ==========================================================================
+// FORM-TO-GMAIL DELIVERY CONFIGURATION (Web3Forms / Formspree)
+// Destination inbox: seoshubham8@gmail.com
+//
+// One-time activation (Web3Forms — Free 250 submissions/month):
+// 1. Visit https://web3forms.com and enter: seoshubham8@gmail.com
+// 2. Copy the public Access Key sent to seoshubham8@gmail.com and paste it
+//    into `web3formsAccessKey` below.
+//
+// Optional Formspree alternative:
+// Set `provider: 'formspree'` and paste your https://formspree.io/f/xxxxxx URL
+// into `formspreeEndpoint`.
+// ==========================================================================
+const EMAIL_CONFIG = {
+  provider: 'web3forms',            // 'web3forms' | 'formspree'
+  recipientEmail: 'seoshubham8@gmail.com',
+  web3formsEndpoint: 'https://api.web3forms.com/submit',
+  web3formsAccessKey: 'f2e6af00-69cf-42bd-8322-7ff92062d884',
+  formspreeEndpoint: ''             // Optional Formspree URL (e.g. 'https://formspree.io/f/yourFormId')
+};
+window.EMAIL_CONFIG = EMAIL_CONFIG;
+
 // ==========================================
 // 1. DATA STORE
 // ==========================================
@@ -466,6 +488,14 @@ function navigateTo(pageId, options = {}) {
           window.history.replaceState({ pageId }, '', targetUrl);
         } else if (currentFull !== targetUrl) {
           window.history.pushState({ pageId }, '', targetUrl);
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: 'virtual_page_view',
+            page_id: pageId,
+            page_path: window.location.pathname,
+            page_location: window.location.href,
+            page_title: document.title
+          });
         }
       } catch (err) {
         // Ignore history API restrictions in sandboxed environments
@@ -1898,7 +1928,7 @@ function selectNorwoodStage(stageNum) {
 // 10. APPOINTMENT BOOKING CONTROLLER
 // ==========================================
 let bookingState = {
-  day: 'Today',
+  day: 'Sunday',
   slot: '11:00 AM',
   doctor: 'Dr. Mohit Giri (Degree - MBBS +M.D +DDV +FAD (Germany) +  Dip in allergies)',
   treatment: 'Hair Transplant & Follicle Restoration',
@@ -1908,6 +1938,88 @@ let bookingState = {
   notes: '',
   token: ''
 };
+
+let lastContactState = {
+  name: '',
+  phone: '',
+  concern: 'Hair Loss & Hair Transplant',
+  msg: ''
+};
+
+/**
+ * Dispatches structured clinic form submissions to seoshubham8@gmail.com
+ * via Web3Forms (default) or Formspree.
+ */
+async function sendClinicEmail({ subject, fromName, botcheck, fields }) {
+  // Silently drop spam bots that checked the hidden honeypot field
+  if (botcheck) {
+    return { ok: true, reason: 'filtered' };
+  }
+
+  try {
+    if (EMAIL_CONFIG.provider === 'formspree') {
+      const endpoint = (EMAIL_CONFIG.formspreeEndpoint || '').trim();
+      if (!endpoint || !endpoint.startsWith('https://')) {
+        return { ok: false, reason: 'unconfigured' };
+      }
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          _subject: subject,
+          ...fields
+        })
+      });
+
+      return {
+        ok: response.ok,
+        reason: response.ok ? 'sent' : 'error'
+      };
+    }
+
+    // Default: Web3Forms JSON API
+    const accessKey = (EMAIL_CONFIG.web3formsAccessKey || '').trim();
+    if (!accessKey) {
+      return { ok: false, reason: 'unconfigured' };
+    }
+
+    const response = await fetch(EMAIL_CONFIG.web3formsEndpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({
+        access_key: accessKey,
+        subject,
+        from_name: fromName || CLINIC_INFO.name,
+        botcheck: false,
+        ...fields
+      })
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && data && data.success) {
+      return { ok: true, reason: 'sent' };
+    }
+
+    return {
+      ok: false,
+      reason: 'error',
+      message: data?.message || 'Unable to deliver email right now.'
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      reason: 'network',
+      message: err?.message || 'Network error while sending request.'
+    };
+  }
+}
 
 function selectBookingDay(dayName, btn) {
   bookingState.day = dayName;
@@ -1958,7 +2070,7 @@ function hideServiceToast() {
   }
 }
 
-function handleAppointmentSubmit(e) {
+async function handleAppointmentSubmit(e) {
   e.preventDefault();
 
   if (!SERVICE_CHANNELS.appointmentBookingActive) {
@@ -1969,12 +2081,29 @@ function handleAppointmentSubmit(e) {
     return;
   }
 
-  const name = document.getElementById('apt-name').value;
-  const phone = document.getElementById('apt-phone').value;
-  const email = document.getElementById('apt-email')?.value || '';
-  const doctor = document.getElementById('apt-doctor').value;
-  const treatment = document.getElementById('apt-treatment').value;
-  const notes = document.getElementById('apt-notes')?.value || '';
+  const name = (document.getElementById('apt-name')?.value || '').trim();
+  const phone = (document.getElementById('apt-phone')?.value || '').trim();
+  const email = (document.getElementById('apt-email')?.value || '').trim();
+  const doctor = document.getElementById('apt-doctor')?.value || bookingState.doctor;
+  const treatment = document.getElementById('apt-treatment')?.value || bookingState.treatment;
+  const notes = (document.getElementById('apt-notes')?.value || '').trim();
+  const botcheck = Boolean(document.getElementById('apt-botcheck')?.checked);
+
+  if (!name || phone.replace(/\D/g, '').length < 7) {
+    showServiceNotice(
+      'Check Your Details',
+      'Please enter your full name and a valid phone number.'
+    );
+    return;
+  }
+
+  const submitBtn = document.getElementById('apt-submit-btn');
+  const originalBtnText = submitBtn ? submitBtn.textContent : '';
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+    submitBtn.textContent = 'Sending Booking Request...';
+  }
 
   const token = `GK-2026-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -1989,6 +2118,39 @@ function handleAppointmentSubmit(e) {
     token: token
   };
 
+  let emailResult = { ok: false, reason: 'unconfigured' };
+  try {
+    const submittedAt = new Date().toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+
+    emailResult = await sendClinicEmail({
+      subject: `New Appointment [${token}] — ${name}`,
+      fromName: 'GuruKrupa Skin Clinic — Appointment Desk',
+      botcheck,
+      fields: {
+        'Booking Token': token,
+        'Patient Name': name,
+        'Phone Number': phone,
+        'Preferred Doctor': doctor,
+        'Treatment / Concern': treatment,
+        'Preferred Day': bookingState.day,
+        'Preferred Time Slot': bookingState.slot,
+        'Consultation Fee': CLINIC_INFO.consultationFee,
+        'Medical Notes': notes || 'None specified',
+        'Submitted At (IST)': submittedAt
+      }
+    });
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+      submitBtn.textContent = originalBtnText;
+    }
+  }
+
   // Populate ticket
   document.getElementById('ticket-token').textContent = token;
   document.getElementById('ticket-name').textContent = name;
@@ -1998,6 +2160,33 @@ function handleAppointmentSubmit(e) {
   document.getElementById('ticket-treatment').textContent = treatment;
   if (document.getElementById('ticket-notes')) {
     document.getElementById('ticket-notes').textContent = notes || 'None specified';
+  }
+
+  // Update delivery confirmation or fallback notice on the ticket screen
+  const deliveryNotice = document.getElementById('apt-delivery-notice');
+  if (deliveryNotice) {
+    deliveryNotice.classList.remove(
+      'hidden',
+      'bg-emerald-50',
+      'border-emerald-300',
+      'text-emerald-900',
+      'bg-amber-50',
+      'border-amber-300',
+      'text-amber-900'
+    );
+    if (emailResult.ok) {
+      deliveryNotice.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+      deliveryNotice.textContent =
+        'Your appointment request has been emailed to our clinic reception desk. You may also tap WhatsApp below for an instant desk reply.';
+      showServiceNotice(
+        'Appointment Request Sent',
+        `Token ${token} has been submitted to our clinic desk.`
+      );
+    } else {
+      deliveryNotice.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+      deliveryNotice.textContent =
+        'Your booking token is ready. Please tap "Confirm on WhatsApp Desk (1-Click)" below so our reception team receives your slot immediately.';
+    }
   }
 
   // Switch form to confirmation card
@@ -2040,27 +2229,113 @@ END:VCALENDAR`;
 }
 
 function resetBookingForm() {
-  document.getElementById('apt-form').reset();
-  document.getElementById('apt-success-section').classList.add('hidden');
-  document.getElementById('apt-form-section').classList.remove('hidden');
+  document.getElementById('apt-form')?.reset();
+  const deliveryNotice = document.getElementById('apt-delivery-notice');
+  if (deliveryNotice) {
+    deliveryNotice.classList.add('hidden');
+    deliveryNotice.textContent = '';
+  }
+  document.getElementById('apt-success-section')?.classList.add('hidden');
+  document.getElementById('apt-form-section')?.classList.remove('hidden');
 }
 
 // ==========================================
 // 11. CONTACT FORM & WHATSAPP SYNC
 // ==========================================
-function handleContactSubmit(e) {
+async function handleContactSubmit(e) {
   e.preventDefault();
-  const name = document.getElementById('contact-name').value;
-  const phone = document.getElementById('contact-phone').value;
-  const concern = document.getElementById('contact-concern').value;
-  const msg = document.getElementById('contact-msg').value;
 
-  document.getElementById('contact-form').classList.add('hidden');
-  const alertEl = document.getElementById('contact-success');
-  if (alertEl) {
-    alertEl.classList.remove('hidden');
-    document.getElementById('contact-success-name').textContent = name;
+  const name = (document.getElementById('contact-name')?.value || '').trim();
+  const phone = (document.getElementById('contact-phone')?.value || '').trim();
+  const concern = document.getElementById('contact-concern')?.value || 'General Consultation';
+  const msg = (document.getElementById('contact-msg')?.value || '').trim();
+  const botcheck = Boolean(document.getElementById('contact-botcheck')?.checked);
+
+  if (!name || phone.replace(/\D/g, '').length < 7) {
+    showServiceNotice(
+      'Check Your Details',
+      'Please enter your name and a valid phone number.'
+    );
+    return;
   }
+
+  lastContactState = { name, phone, concern, msg };
+
+  const errorBox = document.getElementById('contact-error-notice');
+  if (errorBox) {
+    errorBox.classList.add('hidden');
+    errorBox.textContent = '';
+  }
+
+  const submitBtn = document.getElementById('contact-submit-btn');
+  const originalBtnText = submitBtn ? submitBtn.textContent : '';
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+    submitBtn.textContent = 'Sending Enquiry...';
+  }
+
+  let emailResult = { ok: false, reason: 'unconfigured' };
+  try {
+    const submittedAt = new Date().toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+
+    emailResult = await sendClinicEmail({
+      subject: `New Clinic Enquiry — ${name} (${concern})`,
+      fromName: 'GuruKrupa Skin Clinic — Patient Enquiry',
+      botcheck,
+      fields: {
+        'Patient Name': name,
+        'Phone Number': phone,
+        'Primary Concern': concern,
+        'Patient Message': msg || 'No additional message provided',
+        'Submitted At (IST)': submittedAt
+      }
+    });
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+      submitBtn.textContent = originalBtnText;
+    }
+  }
+
+  if (emailResult.ok) {
+    document.getElementById('contact-form')?.classList.add('hidden');
+    const alertEl = document.getElementById('contact-success');
+    if (alertEl) {
+      alertEl.classList.remove('hidden');
+      const nameEl = document.getElementById('contact-success-name');
+      if (nameEl) nameEl.textContent = name;
+      const noticeEl = document.getElementById('contact-delivery-notice');
+      if (noticeEl) {
+        noticeEl.textContent =
+          'Your enquiry has been emailed to our clinic reception desk. Our clinical team will reach out to you shortly.';
+      }
+    }
+    showServiceNotice(
+      'Enquiry Sent',
+      'Thank you! Your message has been delivered to our clinic desk.'
+    );
+  } else if (errorBox) {
+    errorBox.textContent =
+      'We could not deliver your email enquiry right now. Please try again or tap "Instant WhatsApp" below to reach our reception desk immediately.';
+    errorBox.classList.remove('hidden');
+  }
+}
+
+function resetContactForm() {
+  document.getElementById('contact-form')?.reset();
+  const errorBox = document.getElementById('contact-error-notice');
+  if (errorBox) {
+    errorBox.classList.add('hidden');
+    errorBox.textContent = '';
+  }
+  document.getElementById('contact-success')?.classList.add('hidden');
+  document.getElementById('contact-form')?.classList.remove('hidden');
 }
 
 function sendContactToWhatsApp() {
@@ -2071,10 +2346,10 @@ function sendContactToWhatsApp() {
     );
     return;
   }
-  const name = document.getElementById('contact-name').value;
-  const phone = document.getElementById('contact-phone').value;
-  const concern = document.getElementById('contact-concern').value;
-  const msg = document.getElementById('contact-msg').value;
+  const name = (document.getElementById('contact-name')?.value || '').trim() || lastContactState.name;
+  const phone = (document.getElementById('contact-phone')?.value || '').trim() || lastContactState.phone;
+  const concern = document.getElementById('contact-concern')?.value || lastContactState.concern;
+  const msg = (document.getElementById('contact-msg')?.value || '').trim() || lastContactState.msg;
 
   const text = `Hello GuruKrupa Skin Clinic,%0A%0AName: ${encodeURIComponent(name || 'Patient')}%0APhone: ${encodeURIComponent(phone || '')}%0AConcern: ${encodeURIComponent(concern)}%0AMessage: ${encodeURIComponent(msg || 'I would like to enquire about consultation.')}`;
   window.open(`https://wa.me/${CLINIC_INFO.whatsapp}?text=${text}`, '_blank');
@@ -2196,6 +2471,7 @@ Object.assign(window, {
   downloadICSCalendar,
   resetBookingForm,
   handleContactSubmit,
+  resetContactForm,
   sendContactToWhatsApp,
   filterTreatments,
   searchTreatments,

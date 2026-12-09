@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Tag Manager (GTM-MPSZ3PG3) -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+  </script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MPSZ3PG3"></script>
+  <!-- End Google Tag Manager -->
+
   <title>Gurukrupa Skin Clinic | Dr. Mohit Giri & Dr. Amruta Yadav | Ulwe, Navi Mumbai</title>
   <meta name="description" content="Premier dermatology, hair transplant, GFC hair restoration & laser clinic in Ulwe, Navi Mumbai. Evidence-based skin care, acne scar removal, and hormonal/clinical skin solutions by Dr. Mohit Giri (MD Dermatology) & Dr. Amruta Yadav (MBBS, MD, DNB, Dip. Endocrinology)." />
   <meta name="keywords" content="Dermatologist in Ulwe, Hair Transplant Navi Mumbai, GFC Hair Treatment Ulwe, Acne Scar Treatment Ulwe, Dr Mohit Giri, Gurukrupa Skin Clinic, Laser Hair Removal Navi Mumbai, Medi HydraFacial" />
@@ -112,6 +123,9 @@
   </script>
 </head>
 <body class="bg-[#fbf8f5] text-[#0f1a2c] font-sans antialiased pb-20 md:pb-0">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MPSZ3PG3" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
 
   <!-- ==========================================
        TOP ANNOUNCEMENT / APPOINTMENT TIMINGS BAR
@@ -5282,31 +5296,38 @@
               <h3 class="font-serif font-bold text-[#0f1a2c] text-xl mb-1">Patient Enquiry Form</h3>
               <p class="text-xs text-[#516177] mb-6">Send your query directly to our reception desk.</p>
 
-              <div id="contact-success" class="hidden p-6 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 text-center space-y-3">
-                <span class="text-emerald-400 text-2xl font-bold">✓ Enquiry Logged</span>
-                <p class="text-xs sm:text-sm text-[#2d3a4e]">
-                  Thank you, <strong id="contact-success-name">Patient</strong>. Our clinical team will reach out to you shortly.
+              <div id="contact-success" class="hidden p-6 rounded-2xl bg-emerald-50 border border-emerald-300 text-center space-y-3">
+                <span class="text-emerald-700 text-2xl font-bold block">✓ Enquiry Sent</span>
+                <p class="text-xs sm:text-sm text-[#0f1a2c]">
+                  Thank you, <strong id="contact-success-name">Patient</strong>.
+                  <span id="contact-delivery-notice">Your enquiry has been emailed to our clinic reception desk. Our clinical team will reach out to you shortly.</span>
                 </p>
-                <button type="button" onclick="sendContactToWhatsApp()" class="btn-gold px-5 py-2 rounded-xl text-xs font-bold">
-                  Send via WhatsApp Desk Now
-                </button>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                  <button type="button" onclick="sendContactToWhatsApp()" class="btn-gold px-5 py-2.5 rounded-xl text-xs font-bold">
+                    Send via WhatsApp Desk Now
+                  </button>
+                  <button type="button" onclick="resetContactForm()" class="text-xs text-[#516177] hover:text-[#0f1a2c] underline font-medium">
+                    Send Another Enquiry
+                  </button>
+                </div>
               </div>
 
               <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4 text-xs sm:text-sm">
+                <input type="checkbox" id="contact-botcheck" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-[#2d3a4e] font-semibold mb-1">Your Name *</label>
-                    <input id="contact-name" type="text" required placeholder="e.g. Rahul Sharma" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] text-[#0f1a2c] focus:outline-none focus:border-[#c57e6d]" />
+                    <input id="contact-name" type="text" required placeholder="e.g. Rahul Sharma" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] focus:outline-none focus:border-[#c57e6d]" />
                   </div>
                   <div>
                     <label class="block text-[#2d3a4e] font-semibold mb-1">Phone Number (+91) *</label>
-                    <input id="contact-phone" type="tel" required placeholder="98765 43210" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] text-[#0f1a2c] focus:outline-none focus:border-[#c57e6d]" />
+                    <input id="contact-phone" type="tel" required placeholder="98765 43210" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] focus:outline-none focus:border-[#c57e6d]" />
                   </div>
                 </div>
 
                 <div>
                   <label class="block text-[#2d3a4e] font-semibold mb-1">Primary Concern *</label>
-                  <select id="contact-concern" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] text-[#0f1a2c] focus:outline-none focus:border-[#c57e6d]">
+                  <select id="contact-concern" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] focus:outline-none focus:border-[#c57e6d]">
                     <option value="Hair Loss & Hair Transplant">Hair Loss &amp; Hair Transplant</option>
                     <option value="GFC Hair Therapy">GFC Hair Therapy</option>
                     <option value="Acne & Pimples">Acne &amp; Pimples</option>
@@ -5319,14 +5340,16 @@
 
                 <div>
                   <label class="block text-[#2d3a4e] font-semibold mb-1">Your Message (Optional)</label>
-                  <textarea id="contact-msg" rows="3" placeholder="Briefly describe your symptoms..." class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] text-[#0f1a2c] focus:outline-none focus:border-[#c57e6d]"></textarea>
+                  <textarea id="contact-msg" rows="3" placeholder="Briefly describe your symptoms..." class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] focus:outline-none focus:border-[#c57e6d]"></textarea>
                 </div>
 
+                <div id="contact-error-notice" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-relaxed"></div>
+
                 <div class="pt-2 flex gap-3">
-                  <button type="submit" class="btn-gold flex-1 py-3.5 rounded-xl font-bold text-xs sm:text-sm">
+                  <button id="contact-submit-btn" type="submit" class="btn-gold flex-1 py-3.5 rounded-xl font-bold text-xs sm:text-sm cursor-pointer">
                     Submit Enquiry
                   </button>
-                  <button type="button" onclick="sendContactToWhatsApp()" class="btn-outline px-5 py-3.5 rounded-xl text-emerald-400 font-semibold text-xs sm:text-sm">
+                  <button type="button" onclick="sendContactToWhatsApp()" class="btn-outline px-5 py-3.5 rounded-xl text-emerald-700 font-semibold text-xs sm:text-sm cursor-pointer">
                     Instant WhatsApp
                   </button>
                 </div>
@@ -5408,6 +5431,7 @@
 
         <!-- Step 3: Patient Form -->
         <form id="apt-form" onsubmit="handleAppointmentSubmit(event)" class="bg-white/85 backdrop-blur-md border border-[#223859] rounded-3xl p-6 sm:p-7 space-y-4 shadow-xl text-xs sm:text-sm">
+          <input type="checkbox" id="apt-botcheck" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <label class="block text-xs font-bold text-[#0f1a2c] uppercase tracking-wider">
             3. Patient Details
           </label>
@@ -5415,18 +5439,18 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-[#2d3a4e] font-semibold mb-1">Patient Full Name *</label>
-              <input id="apt-name" type="text" required placeholder="e.g. Anand Patil" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] text-[#0f1a2c] focus:outline-none focus:border-[#c57e6d]" />
+              <input id="apt-name" type="text" required placeholder="e.g. Anand Patil" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] focus:outline-none focus:border-[#c57e6d]" />
             </div>
             <div>
               <label class="block text-[#2d3a4e] font-semibold mb-1">Phone Number (+91) *</label>
-              <input id="apt-phone" type="tel" required placeholder="98765 43210" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] text-[#0f1a2c] focus:outline-none focus:border-[#c57e6d]" />
+              <input id="apt-phone" type="tel" required placeholder="98765 43210" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] focus:outline-none focus:border-[#c57e6d]" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-[#2d3a4e] font-semibold mb-1">Doctor Preference</label>
-              <select id="apt-doctor" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] text-[#0f1a2c] focus:outline-none focus:border-[#c57e6d]">
+              <select id="apt-doctor" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] focus:outline-none focus:border-[#c57e6d]">
                 <option value="Dr. Mohit Giri (Degree - MBBS +M.D +DDV +FAD (Germany) +  Dip in allergies)">Dr. Mohit Giri (Degree - MBBS +M.D +DDV +FAD (Germany) +  Dip in allergies)</option>
                 <option value="Dr. Amruta Yadav (MBBS, MD, DNB, Dip. Endo)">Dr. Amruta Yadav (MBBS MD DNB - Dermatologist &amp; Dip. Endocrinology)</option>
                 <option value="First Available Doctor">First Available Doctor</option>
@@ -5434,7 +5458,7 @@
             </div>
             <div>
               <label class="block text-[#2d3a4e] font-semibold mb-1">Treatment / Concern *</label>
-              <select id="apt-treatment" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] text-[#0f1a2c] focus:outline-none focus:border-[#c57e6d]">
+              <select id="apt-treatment" class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] focus:outline-none focus:border-[#c57e6d]">
                 <option value="Hair Transplant & Follicle Restoration">Hair Transplant &amp; Follicle Restoration</option>
                 <option value="GFC Hair Fall Treatment">GFC Hair Fall Treatment</option>
                 <option value="Acne & Pimple Scars">Acne &amp; Pimple Scars</option>
@@ -5448,10 +5472,10 @@
 
           <div>
             <label class="block text-[#2d3a4e] font-semibold mb-1">Medical Notes (Optional)</label>
-            <textarea id="apt-notes" rows="2" placeholder="Mention symptoms or duration..." class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] text-[#0f1a2c] focus:outline-none focus:border-[#c57e6d]"></textarea>
+            <textarea id="apt-notes" rows="2" placeholder="Mention symptoms or duration..." class="w-full px-4 py-3 rounded-xl bg-white text-[#0f1a2c] border border-[#223859] focus:outline-none focus:border-[#c57e6d]"></textarea>
           </div>
 
-          <button type="submit" class="w-full btn-gold py-4 rounded-xl font-bold text-sm mt-4 cursor-pointer">
+          <button id="apt-submit-btn" type="submit" class="w-full btn-gold py-4 rounded-xl font-bold text-sm mt-4 cursor-pointer">
             Submit Request &amp; Generate Token →
           </button>
         </form>
@@ -5460,22 +5484,25 @@
       <!-- 2. Confirmation / Next Step Screen (Flowchart outcome) -->
       <div id="apt-success-section" class="hidden bg-white/85 backdrop-blur-md border border-[#223859] rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6">
         <div class="text-center space-y-2">
-          <div class="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-2xl flex items-center justify-center mx-auto border border-emerald-500/40">
+          <div class="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-700 font-bold text-2xl flex items-center justify-center mx-auto border border-emerald-500/40">
             ✓
           </div>
-          <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest block">CONFIRMED REQUEST</span>
+          <span class="text-xs font-bold text-emerald-700 uppercase tracking-widest block">CONFIRMED REQUEST</span>
           <h2 class="text-2xl sm:text-3xl font-serif font-bold text-[#0f1a2c]">We Look Forward to Seeing You</h2>
           <p class="text-xs sm:text-sm text-[#516177] max-w-md mx-auto">
-            Your appointment has been registered in the clinic schedule. Please show your token at the desk.
+            Your appointment details are summarized below. Please show your token at the clinic reception desk.
           </p>
         </div>
 
+        <!-- Email Delivery / WhatsApp Fallback Notice -->
+        <div id="apt-delivery-notice" class="hidden rounded-2xl border p-4 text-xs sm:text-sm text-center leading-relaxed"></div>
+
         <!-- Ticket Box -->
-        <div class="bg-[#060b14] border border-[#1b2e4b] rounded-2xl p-6 space-y-3 text-xs sm:text-sm">
-          <div class="flex justify-between items-center pb-3 border-b border-[#1b2e4b]">
+        <div class="bg-[#f5efe8] border border-[#223859]/30 rounded-2xl p-6 space-y-3 text-xs sm:text-sm">
+          <div class="flex justify-between items-center pb-3 border-b border-[#223859]/20">
             <div>
               <span class="text-[10px] text-[#516177] uppercase block">Booking Token</span>
-              <strong id="ticket-token" class="text-xl font-mono text-[#c57e6d]">GK-2026-8821</strong>
+              <strong id="ticket-token" class="text-xl font-mono text-[#9c5241]">GK-2026-8821</strong>
             </div>
             <div class="text-right">
               <span class="text-[10px] text-[#516177] uppercase block">Fee at Clinic</span>
@@ -5485,24 +5512,25 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><span class="text-[#516177]">Patient:</span> <strong id="ticket-name" class="text-[#0f1a2c] block">Patient</strong></div>
             <div><span class="text-[#516177]">Phone:</span> <strong id="ticket-phone" class="text-[#0f1a2c] block">+91</strong></div>
-            <div><span class="text-[#516177]">Doctor:</span> <strong id="ticket-doctor" class="text-[#c57e6d] block">Dr. Mohit Giri</strong></div>
+            <div><span class="text-[#516177]">Doctor:</span> <strong id="ticket-doctor" class="text-[#9c5241] block">Dr. Mohit Giri</strong></div>
             <div><span class="text-[#516177]">Time:</span> <strong id="ticket-slot" class="text-[#0f1a2c] block">Sunday, 11:00 AM</strong></div>
             <div class="sm:col-span-2"><span class="text-[#516177]">Concern:</span> <strong id="ticket-treatment" class="text-[#0f1a2c] block">Hair Restoration</strong></div>
+            <div class="sm:col-span-2"><span class="text-[#516177]">Medical Notes:</span> <strong id="ticket-notes" class="text-[#0f1a2c] block">None specified</strong></div>
           </div>
         </div>
 
         <!-- Action buttons -->
         <div class="flex flex-col sm:flex-row gap-3 pt-2">
-          <button type="button" onclick="syncAppointmentToWhatsApp()" class="btn-gold flex-1 py-3.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+          <button type="button" onclick="syncAppointmentToWhatsApp()" class="btn-gold flex-1 py-3.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
             <span>Confirm on WhatsApp Desk (1-Click)</span>
           </button>
-          <button type="button" onclick="downloadICSCalendar()" class="btn-outline px-6 py-3.5 rounded-xl font-semibold text-xs sm:text-sm">
+          <button type="button" onclick="downloadICSCalendar()" class="btn-outline px-6 py-3.5 rounded-xl font-semibold text-xs sm:text-sm cursor-pointer">
             Add to Calendar (.ics)
           </button>
         </div>
 
         <div class="text-center pt-2">
-          <button type="button" onclick="resetBookingForm()" class="text-xs text-neutral-400 hover:text-white underline">
+          <button type="button" onclick="resetBookingForm()" class="text-xs text-[#516177] hover:text-[#0f1a2c] underline cursor-pointer">
             Book Another Visit
           </button>
         </div>
